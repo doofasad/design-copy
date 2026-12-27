@@ -59,7 +59,7 @@ body { margin: 0; }
 .spec .card h2 { font-size: 17px; margin: 0 0 8px; letter-spacing: -0.01em; }
 .spec .card p { margin: 0; font-size: 14px; color: ${v('on-surface-variant')}; }
 .spec .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
-.spec .chip { display: flex; flex-direction: column; gap: 6px; align-items: center; font-family: var(--mono); font-size: 9.5px; color: ${v('on-surface-variant')}; width: 56px; }
+.spec .chip { display: flex; flex-direction: column; gap: 6px; align-items: center; font-family: var(--mono); font-size: 9px; line-height: 1.25; text-align: center; color: ${v('on-surface-variant')}; width: 66px; word-break: break-word; }
 .spec .chip i { display: block; width: 34px; height: 34px; border-radius: 50%; border: 1px solid ${v('outline-variant')}; }
 .spec table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .spec th, .spec td { text-align: left; padding: 12px 0; border-bottom: 1px solid ${v('outline-variant')}; }
@@ -89,9 +89,9 @@ export function specimenHtml(t) {
     <p class="fine">Standard RAL powder-coat range. The shop confirms the shade card, the size and the price for your gate on WhatsApp.</p>
     <hr class="rule">
     <div class="grid">
-      <div class="card"><p class="k">Token</p><h2>Surface and ink</h2><p>Background, body text and dividers, all measured from the reference.</p></div>
-      <div class="card"><p class="k">Token</p><h2>Primary</h2><p>Used on the eyebrow, the filled button and the card labels. Nothing else.</p></div>
-      <div class="card"><p class="k">Token</p><h2>Radius</h2><p>Cards and buttons share one radius, measured on the reference's own blocks.</p></div>
+      <div class="card"><p class="k">Specimen 01</p><h2>Card</h2><p>surface-container-low, one outline-variant border, the measured radius.</p></div>
+      <div class="card"><p class="k">Specimen 02</p><h2>Filled button</h2><p>primary on on-primary, pill radius, 14px at 600.</p></div>
+      <div class="card"><p class="k">Specimen 03</p><h2>Mono label</h2><p>11px mono, 0.12em tracking, set in primary. Used for eyebrows and table heads.</p></div>
     </div>
     <hr class="rule">
     <div class="chips">${Object.keys(t).slice(0, 8).map(chip).join('')}</div>
