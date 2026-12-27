@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Copy — measure a design from a screenshot</title>
+<style>
+  :root {
+    --ink: #14140f;
+    --ink-2: #4a4a42;
+    --ink-3: #75756b;
+    --paper: #f7f5ef;
+    --card: #ffffff;
+    --line: #dcd8cc;
+    --line-2: #eae6da;
+    --accent: #1f4d2b;
+    --warn: #7a3b0e;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--sans);
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+  .mark { font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .mark span { font-weight: 400; color: var(--ink-3); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-left: 10px; }
+  nav.top { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); }
+  nav.top a { text-decoration: none; border-bottom: 1px solid transparent; }
+  nav.top a:hover { border-color: var(--ink); }
+
+  h1.title { font-size: clamp(30px, 5vw, 46px); line-height: 1.05; letter-spacing: -0.035em; margin: 48px 0 16px; max-width: 20ch; }
+  p.lede { font-size: 17px; color: var(--ink-2); max-width: 62ch; margin: 0 0 12px; }
+  p.lede.small { font-size: 14px; color: var(--ink-3); }
+
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  .step { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  .step .n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); }
+  .step h2 { font-size: 19px; margin: 0; letter-spacing: -0.02em; }
+  .step .hint { font-size: 13px; color: var(--ink-3); margin-left: auto; }
+
+  .drop {
+    border: 1.5px dashed var(--line); border-radius: 14px; background: var(--card);
+    padding: 34px 24px; text-align: center; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .drop.hot { border-color: var(--accent); background: #f3f7f2; }
+  .drop b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .drop span { font-size: 13px; color: var(--ink-3); }
+  .refs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .ref {
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card);
+    cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit;
+  }
+  .ref:hover { border-color: var(--ink-3); }
+  .ref img { display: block; width: 100%; height: 96px; object-fit: cover; object-position: top left; }
+  .ref .cap { padding: 8px 10px 10px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--line-2); }
+  .ref .cap b { display: block; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+  @media (max-width: 620px) { .refs { grid-template-columns: 1fr; } .ref img { height: 120px; } }
+
+  .status { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 14px; min-height: 18px; }
+  .status.err { color: var(--warn); }
+
+  .grid2 { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: start; }
+  .grid2 > div { min-width: 0; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .sw { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .sw i { display: block; height: 46px; }
+  .sw .m { padding: 7px 9px 9px; }
+  .sw code { font-family: var(--mono); font-size: 11px; display: block; }
+  .sw em { font-style: normal; font-size: 10.5px; color: var(--ink-3); display: block; }
+  .sw .role { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-family: var(--mono); }
+
+  dl.facts { margin: 18px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 13.5px; }
+  dl.facts dt { color: var(--ink-3); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 3px; }
+  dl.facts dd { margin: 0; color: var(--ink); }
+
+  .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .panel .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line-2); }
+  .panel .head b { font-size: 12.5px; }
+  .panel .head .tag { font-family: var(--mono); font-size: 10px; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .panel .head button { margin-left: auto; }
+  pre.code {
+    margin: 0; padding: 14px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    max-height: 340px; overflow: auto; white-space: pre; color: #23231c; background: #fbfaf6;
+  }
+  button.act {
+    font: inherit; font-size: 12px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  button.act:hover { border-color: var(--ink-3); }
+  button.act.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.act.primary:hover { background: #000; }
+
+  .stagewrap { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .stagebar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+  .stagebar .seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .stagebar .seg button { font: inherit; font-size: 12px; padding: 5px 12px; border: 0; background: transparent; cursor: pointer; color: var(--ink-2); }
+  .stagebar .seg button.on { background: var(--ink); color: #fff; }
+  .stagebar .grow { margin-left: auto; display: flex; gap: 8px; }
+  .stage { background: #eceae3; padding: 18px; display: flex; justify-content: center; overflow: auto; }
+  .frame { width: 100%; max-width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.06); background: #fff; }
+
+  ul.plain { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+  ul.plain li { margin-bottom: 7px; }
+  ul.plain li b { color: var(--ink); }
+
+  footer.bot { border-top: 1px solid var(--line); padding: 34px 0 60px; font-size: 13px; color: var(--ink-3); }
+  footer.bot p { max-width: 76ch; margin: 0 0 10px; }
+  footer.bot code { font-family: var(--mono); font-size: 12px; }
+  .hidden { display: none !important; }
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="mark">Design Copy <span>screenshot → DESIGN.md → page</span></div>
+    <nav class="top">
+      <a href="#measure">Measure</a>
+      <a href="#design">DESIGN.md</a>
+      <a href="#rebuild">Rebuild</a>
+      <a href="#limits">What it can't do</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="title">Copy a design from a screenshot, in the browser.</h1>
+  <p class="lede">Drop in a screenshot of any page you like. It measures the colours, the type sizes, the corner radius and the contrast, writes a DESIGN.md in the same format Google's Stitch skills use, and rebuilds a real page in that language so you can see it before you commit.</p>
+  <p class="lede small">No account, no API key, no upload. The image never leaves this browser tab.</p>
+
+  <section id="measure">
+    <div class="step"><span class="n">01</span><h2>Give it a screenshot</h2><span class="hint">drop, paste, or pick a reference</span></div>
+    <div class="drop" id="drop">
+      <b>Drop a screenshot here</b>
+      <span>or click to choose a file, or press ⌘V / Ctrl-V to paste</span>
+      <input type="file" id="file" accept="image/*" class="hidden">
+    </div>
+    <div class="refs" id="refs"></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section id="design" class="hidden">
+    <div class="step"><span class="n">02</span><h2>What the pixels say</h2><span class="hint" id="srcname"></span></div>
+    <div class="grid2">
+      <div>
+        <p class="kicker">Measured palette</p>
+        <div class="palette" id="palette"></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div>
+        <p class="kicker">DESIGN.md</p>
+        <div class="panel">
+          <div class="head"><b>design.md</b><span class="tag">stitch-compatible frontmatter</span>
+            <button class="act" id="copymd">Copy</button>
+            <button class="act" id="dlmd">Download</button>
+          </div>
+          <pre class="code" id="md"></pre>
+        </div>
+        <p class="kicker" style="margin-top:20px">Brief for your agent</p>
+        <div class="panel">
+          <div class="head"><b>Prompt</b><span class="tag">paste into Claude Code, Codex, Antigravity</span>
+            <button class="act" id="copybrief">Copy</button>
+          </div>
+          <pre class="code" id="brief" style="max-height:190px"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rebuild" class="hidden">
+    <div class="step"><span class="n">03</span><h2>The shop page, rebuilt in that design</h2><span class="hint">his own words, the reference's tokens</span></div>
+    <div class="stagewrap">
+      <div class="stagebar">
+        <div class="seg" id="devices">
+          <button data-w="390">390 phone</button>
+          <button data-w="1440" class="on">1440 desktop</button>
+        </div>
+        <div class="grow">
+          <button class="act" id="copycss">Copy CSS tokens</button>
+          <button class="act primary" id="export">Download the page</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"><div class="frame" id="frame" style="max-width:1440px"></div></div>
+    </div>
+    <p class="lede small" style="margin-top:14px">The words and the phone number are the shop's own, from gate-preview. The colours, radius and type scale come from the screenshot above.</p>
+  </section>
+
+  <section id="limits" class="hidden">
+    <div class="step"><span class="n">04</span><h2>What a screenshot cannot tell you</h2></div>
+    <ul class="plain" id="limits-list"></ul>
+  </section>
+</main>
+
+<footer class="bot">
+  <div class="wrap">
+    <p><b>What this copies, and what it doesn't.</b> The idea is from Google's <code>google-labs-code/stitch-skills</code> (Apache-2.0): a DESIGN.md with a YAML colour and type block, used as the source of truth for rebuilding a page. That repo's skills need a Stitch API key and a Stitch MCP server. This page does the same measurement in your browser with no key and no account, and follows the same file format so a DESIGN.md made here drops into that workflow.</p>
+    <p>Nothing from that repo was copied into this page: the extraction here reads pixels, not source code, and the prose is written from these measurements. The reference screenshots are from your own sites.</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
